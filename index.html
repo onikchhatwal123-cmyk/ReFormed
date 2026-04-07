@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ReFormed – Your Personal Study Space, Anywhere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #2d6a4f;
+    --green-light: #40916c;
+    --green-pale: #d8f3dc;
+    --green-xpale: #f0faf1;
+    --black: #0d1117;
+    --gray: #6b7280;
+    --gray-light: #f4f6f5;
+    --white: #ffffff;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    color: var(--black);
+    background: var(--white);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 5vw;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(0,0,0,0.07);
+    transition: box-shadow 0.3s;
+  }
+  nav.scrolled { box-shadow: 0 2px 24px rgba(0,0,0,0.08); }
+  .nav-logo { font-family: var(--serif); font-size: 1.5rem; color: var(--black); letter-spacing: -0.5px; }
+  .nav-logo span { color: var(--green); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--gray); font-size: 0.9rem; font-weight: 400; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--black); }
+  .nav-cta {
+    background: var(--black); color: var(--white);
+    padding: 0.55rem 1.4rem; border-radius: 50px;
+    font-size: 0.875rem; font-weight: 500; text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+    cursor: pointer;
+  }
+  .nav-cta:hover { background: var(--green); transform: translateY(-1px); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 8rem 5vw 4rem;
+    gap: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse 80% 60% at 70% 50%, #e8f5ec 0%, transparent 65%);
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--green-pale); color: var(--green);
+    padding: 0.35rem 1rem; border-radius: 50px;
+    font-size: 0.8rem; font-weight: 500; margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-badge::before { content: '●'; font-size: 0.5rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{ opacity:1 } 50%{ opacity:0.3 } }
+  h1.hero-title {
+    font-family: var(--serif);
+    font-size: clamp(2.8rem, 5vw, 4.2rem);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 1.2rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  h1.hero-title em { color: var(--green); font-style: italic; }
+  .hero-sub {
+    font-size: 1.15rem; color: var(--gray); font-weight: 300;
+    margin-bottom: 2.2rem; max-width: 440px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; animation: fadeUp 0.6s 0.3s ease both; }
+  .btn-primary {
+    background: var(--black); color: var(--white);
+    padding: 0.8rem 2rem; border-radius: 50px;
+    font-size: 0.95rem; font-weight: 500; border: none; cursor: pointer;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--green); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(45,106,79,0.3); }
+  .btn-outline {
+    background: transparent; color: var(--black);
+    padding: 0.8rem 2rem; border-radius: 50px;
+    font-size: 0.95rem; font-weight: 500;
+    border: 1.5px solid rgba(0,0,0,0.18); cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--green); color: var(--green); transform: translateY(-2px); }
+  .hero-stats {
+    display: flex; gap: 2.5rem; margin-top: 2.5rem;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .stat-item .stat-num {
+    font-family: var(--serif); font-size: 1.8rem; color: var(--black); line-height: 1;
+  }
+  .stat-item .stat-label { font-size: 0.8rem; color: var(--gray); margin-top: 2px; }
+
+  #hero-3d-wrap {
+    position: relative; z-index: 1;
+    height: 500px; border-radius: 24px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f0faf1 0%, #e8f5ec 100%);
+    animation: fadeIn 0.8s 0.2s ease both;
+  }
+  #hero-canvas { width: 100% !important; height: 100% !important; display: block; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* SECTIONS */
+  section { padding: 6rem 5vw; }
+  .section-label {
+    font-size: 0.78rem; font-weight: 500; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--green); margin-bottom: 1rem;
+  }
+  h2.section-title {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    line-height: 1.15; letter-spacing: -0.5px;
+    margin-bottom: 1.2rem;
+  }
+  .section-sub { font-size: 1.05rem; color: var(--gray); max-width: 560px; font-weight: 300; }
+
+  /* PROBLEM */
+  #problem { background: var(--black); color: var(--white); }
+  #problem .section-label { color: #6ee7a0; }
+  #problem h2.section-title { color: var(--white); }
+  #problem .section-sub { color: rgba(255,255,255,0.55); }
+  .problem-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 3rem; }
+  .problem-card {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius); padding: 2rem;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .problem-card:hover { background: rgba(255,255,255,0.09); transform: translateY(-4px); }
+  .problem-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .problem-card h3 { font-size: 1.1rem; font-weight: 500; color: var(--white); margin-bottom: 0.5rem; }
+  .problem-card p { font-size: 0.9rem; color: rgba(255,255,255,0.55); line-height: 1.6; }
+
+  /* SOLUTION */
+  #solution { background: var(--green-xpale); }
+  .solution-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 3rem; }
+  .solution-card {
+    background: var(--white); border-radius: var(--radius);
+    padding: 2rem; border: 1px solid rgba(0,0,0,0.07);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .solution-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(45,106,79,0.12); }
+  .solution-num {
+    font-family: var(--serif); font-size: 2.5rem; color: var(--green-pale);
+    line-height: 1; margin-bottom: 0.8rem;
+  }
+  .solution-card h3 { font-size: 1rem; font-weight: 500; margin-bottom: 0.5rem; }
+  .solution-card p { font-size: 0.875rem; color: var(--gray); line-height: 1.65; }
+
+  /* FEATURES */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .feature-card {
+    border: 1px solid rgba(0,0,0,0.08); border-radius: var(--radius);
+    padding: 1.8rem; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    cursor: default;
+  }
+  .feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); border-color: var(--green); }
+  .feature-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+  .feature-card h3 { font-size: 1rem; font-weight: 500; margin-bottom: 0.4rem; }
+  .feature-card p { font-size: 0.85rem; color: var(--gray); line-height: 1.6; }
+
+  /* CUSTOMIZE */
+  #customize { background: var(--gray-light); }
+  .customize-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; margin-top: 3rem; }
+  #customize-canvas-wrap {
+    height: 400px; border-radius: var(--radius); overflow: hidden;
+    background: linear-gradient(135deg, #fff 0%, #f0f7f0 100%);
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+  #customize-canvas { width: 100% !important; height: 100% !important; }
+  .control-group { margin-bottom: 1.8rem; }
+  .control-label { font-size: 0.8rem; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: var(--gray); margin-bottom: 0.8rem; display: block; }
+  .color-options { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+  .color-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent;
+    cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+  }
+  .color-btn:hover { transform: scale(1.12); }
+  .color-btn.active { border-color: var(--green); }
+  .fabric-options { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+  .fabric-btn {
+    padding: 0.5rem 1.1rem; border-radius: 50px;
+    border: 1.5px solid rgba(0,0,0,0.15);
+    background: var(--white); font-size: 0.85rem; cursor: pointer;
+    transition: all 0.15s; font-family: var(--sans);
+  }
+  .fabric-btn:hover { border-color: var(--green); color: var(--green); }
+  .fabric-btn.active { background: var(--green); color: var(--white); border-color: var(--green); }
+  .fold-toggle {
+    width: 100%; padding: 0.85rem; border-radius: 50px;
+    background: var(--black); color: var(--white);
+    border: none; font-size: 0.95rem; font-weight: 500; cursor: pointer;
+    font-family: var(--sans);
+    transition: background 0.2s, transform 0.15s;
+    margin-top: 0.5rem;
+  }
+  .fold-toggle:hover { background: var(--green); transform: translateY(-1px); }
+
+  /* PROCESS */
+  .process-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 1rem; margin-top: 3rem; position: relative; }
+  .process-grid::before {
+    content: '';
+    position: absolute; top: 28px; left: 5%; right: 5%;
+    height: 2px; background: var(--green-pale); z-index: 0;
+  }
+  .process-step { text-align: center; position: relative; z-index: 1; }
+  .process-num {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--green); color: var(--white);
+    font-family: var(--serif); font-size: 1.3rem;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .process-step:hover .process-num { transform: scale(1.1); box-shadow: 0 8px 24px rgba(45,106,79,0.3); }
+  .process-step h4 { font-size: 0.85rem; font-weight: 500; line-height: 1.4; }
+
+  /* PORTABILITY */
+  #portability { background: var(--black); color: var(--white); }
+  #portability .section-label { color: #6ee7a0; }
+  #portability h2.section-title { color: var(--white); }
+  .portability-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+  .port-card {
+    border-radius: var(--radius); padding: 2.5rem;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    text-align: center; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .port-card:hover, .port-card.active { background: rgba(45,106,79,0.25); border-color: var(--green-light); }
+  .port-visual { font-size: 5rem; margin-bottom: 1.5rem; line-height: 1; transition: transform 0.3s; }
+  .port-card:hover .port-visual { transform: scale(1.1) rotate(-3deg); }
+  .port-card h3 { font-size: 1.2rem; font-weight: 500; color: var(--white); margin-bottom: 0.5rem; }
+  .port-card p { font-size: 0.875rem; color: rgba(255,255,255,0.55); }
+
+  /* COST TABLE */
+  .cost-table-wrap { margin-top: 3rem; overflow-x: auto; }
+  table.cost-table { width: 100%; border-collapse: collapse; }
+  .cost-table th {
+    text-align: left; padding: 1rem 1.5rem;
+    background: var(--black); color: var(--white);
+    font-weight: 500; font-size: 0.9rem;
+  }
+  .cost-table th:first-child { border-radius: 12px 0 0 0; }
+  .cost-table th:last-child { border-radius: 0 12px 0 0; }
+  .cost-table td { padding: 1rem 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.07); font-size: 0.9rem; }
+  .cost-table tr:hover td { background: var(--green-xpale); }
+  .cost-table .tag-good { color: var(--green); font-weight: 500; }
+  .cost-table .tag-bad { color: #dc2626; }
+
+  /* BEFORE/AFTER */
+  .split-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 3rem; border-radius: var(--radius); overflow: hidden; }
+  .split-before {
+    background: #1a0000; padding: 3rem;
+    background-image: repeating-linear-gradient(45deg, rgba(255,0,0,0.03) 0, rgba(255,0,0,0.03) 1px, transparent 0, transparent 50%);
+    background-size: 20px 20px;
+  }
+  .split-after { background: var(--green); padding: 3rem; }
+  .split-label { font-size: 0.75rem; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.5rem; }
+  .split-before .split-label { color: rgba(255,100,100,0.7); }
+  .split-after .split-label { color: rgba(255,255,255,0.7); }
+  .split-items { display: flex; flex-direction: column; gap: 0.8rem; }
+  .split-item { display: flex; align-items: flex-start; gap: 0.7rem; font-size: 0.9rem; }
+  .split-before .split-item { color: rgba(255,255,255,0.7); }
+  .split-after .split-item { color: rgba(255,255,255,0.9); }
+  .split-icon { flex-shrink: 0; margin-top: 2px; }
+
+  /* TESTIMONIALS */
+  #testimonials { background: var(--green-xpale); }
+  .testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 3rem; }
+  .testi-card {
+    background: var(--white); border-radius: var(--radius); padding: 2rem;
+    border: 1px solid rgba(0,0,0,0.07);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .testi-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(45,106,79,0.1); }
+  .testi-stars { color: #f59e0b; font-size: 0.9rem; margin-bottom: 1rem; }
+  .testi-text { font-size: 0.95rem; color: var(--black); line-height: 1.7; margin-bottom: 1.5rem; font-style: italic; }
+  .testi-author { display: flex; align-items: center; gap: 0.8rem; }
+  .testi-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--green); color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 500; font-size: 0.9rem; flex-shrink: 0;
+  }
+  .testi-name { font-weight: 500; font-size: 0.9rem; }
+  .testi-role { font-size: 0.8rem; color: var(--gray); }
+
+  /* SUSTAINABILITY */
+  #sustainability { background: var(--black); color: var(--white); }
+  #sustainability .section-label { color: #6ee7a0; }
+  #sustainability h2.section-title { color: var(--white); }
+  .eco-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem; margin-top: 3rem; }
+  .eco-card {
+    text-align: center; padding: 2rem 1.5rem;
+    border-radius: var(--radius); background: rgba(45,106,79,0.15);
+    border: 1px solid rgba(45,106,79,0.3);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .eco-card:hover { transform: translateY(-4px); background: rgba(45,106,79,0.25); }
+  .eco-num { font-family: var(--serif); font-size: 2.5rem; color: #6ee7a0; margin-bottom: 0.3rem; }
+  .eco-card p { font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; margin-top: 3rem; }
+  .about-visual {
+    height: 360px; border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--green) 0%, #1a4d35 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 6rem; position: relative; overflow: hidden;
+  }
+  .about-visual::after {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0, rgba(255,255,255,0.04) 1px, transparent 0, transparent 30px);
+    background-size: 30px 30px;
+  }
+  .about-values { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2rem; }
+  .about-value { display: flex; gap: 1rem; align-items: flex-start; }
+  .about-value-icon {
+    width: 40px; height: 40px; flex-shrink: 0;
+    background: var(--green-pale); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .about-value h4 { font-size: 0.95rem; font-weight: 500; margin-bottom: 0.2rem; }
+  .about-value p { font-size: 0.85rem; color: var(--gray); }
+
+  /* FUTURE */
+  #future { background: var(--green-xpale); }
+  .future-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 3rem; }
+  .future-card {
+    background: var(--white); border-radius: var(--radius); padding: 2rem;
+    border: 1px solid rgba(0,0,0,0.07);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .future-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(45,106,79,0.1); }
+  .future-badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 500;
+    padding: 0.25rem 0.7rem; border-radius: 50px;
+    background: var(--green-pale); color: var(--green);
+    margin-bottom: 1rem; letter-spacing: 0.5px;
+  }
+  .future-card h3 { font-size: 1rem; font-weight: 500; margin-bottom: 0.5rem; }
+  .future-card p { font-size: 0.875rem; color: var(--gray); }
+
+  /* CONTACT */
+  #contact { background: var(--black); color: var(--white); }
+  #contact .section-label { color: #6ee7a0; }
+  #contact h2.section-title { color: var(--white); }
+  .contact-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 4rem; margin-top: 3rem; align-items: start; }
+  .contact-info h3 { font-size: 1.2rem; color: var(--white); margin-bottom: 0.8rem; }
+  .contact-info p { font-size: 0.9rem; color: rgba(255,255,255,0.55); line-height: 1.7; }
+  .contact-info-items { margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+  .contact-info-item { display: flex; align-items: center; gap: 0.8rem; font-size: 0.9rem; color: rgba(255,255,255,0.7); }
+  .contact-info-item span { font-size: 1.2rem; }
+  .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-group label { font-size: 0.82rem; color: rgba(255,255,255,0.6); font-weight: 400; }
+  .form-group input, .form-group textarea {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius-sm); padding: 0.8rem 1rem;
+    color: var(--white); font-size: 0.9rem; font-family: var(--sans);
+    transition: border-color 0.2s, background 0.2s;
+    outline: none; resize: none;
+  }
+  .form-group input:focus, .form-group textarea:focus {
+    border-color: var(--green-light); background: rgba(255,255,255,0.1);
+  }
+  .form-group input::placeholder, .form-group textarea::placeholder { color: rgba(255,255,255,0.3); }
+  .btn-send {
+    background: var(--green); color: var(--white); border: none;
+    padding: 0.9rem 2.5rem; border-radius: 50px;
+    font-size: 0.95rem; font-weight: 500; cursor: pointer;
+    font-family: var(--sans);
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    align-self: flex-start;
+  }
+  .btn-send:hover { background: var(--green-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(45,106,79,0.4); }
+
+  /* FOOTER */
+  footer {
+    background: #070d09; color: rgba(255,255,255,0.4);
+    padding: 2.5rem 5vw;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-logo { font-family: var(--serif); font-size: 1.3rem; color: var(--white); }
+  .footer-logo span { color: var(--green-light); }
+  footer p { font-size: 0.82rem; }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    #hero { grid-template-columns: 1fr; padding-top: 6rem; }
+    #hero-3d-wrap { height: 320px; }
+    .problem-grid, .solution-grid, .testi-grid, .future-grid { grid-template-columns: 1fr; }
+    .customize-layout, .about-grid, .portability-demo, .contact-layout, .split-layout { grid-template-columns: 1fr; }
+    .process-grid { grid-template-columns: repeat(3,1fr); }
+    .eco-grid { grid-template-columns: repeat(2,1fr); }
+    .form-row { grid-template-columns: 1fr; }
+    nav .nav-links { display: none; }
+    .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <div class="nav-logo">Re<span>Formed</span></div>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#customize">Customize</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Get Early Access</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Now accepting early access signups</div>
+    <h1 class="hero-title">Your Personal<br/>Study Space,<br/><em>Anywhere.</em></h1>
+    <p class="hero-sub">Affordable. Portable. Sustainable. A foldable study pod crafted from recycled materials — because focus shouldn't be a luxury.</p>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-primary">Get Early Access →</a>
+      <a href="#customize" class="btn-outline">Explore the Pod</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">60%</div><div class="stat-label">Noise reduction</div></div>
+      <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Recycled materials</div></div>
+    </div>
+  </div>
+  <div id="hero-3d-wrap">
+    <canvas id="hero-canvas"></canvas>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="section-label">The Problem</div>
+  <h2 class="section-title">Study environments<br/>are broken.</h2>
+  <p class="section-sub">Millions of students face the same struggle every day — no quiet, no space, no focus.</p>
+  <div class="problem-grid reveal">
+    <div class="problem-card">
+      <div class="problem-icon">🔊</div>
+      <h3>Constant Noise Distractions</h3>
+      <p>Noisy homes, crowded rooms, and loud environments make deep focus nearly impossible for most students.</p>
+    </div>
+    <div class="problem-card">
+      <div class="problem-icon">🏠</div>
+      <h3>No Personal Study Space</h3>
+      <p>Shared bedrooms and small homes leave students with zero personal space to call their own study zone.</p>
+    </div>
+    <div class="problem-card">
+      <div class="problem-icon">📚</div>
+      <h3>Libraries Are Inaccessible</h3>
+      <p>Libraries are far away, have limited hours, and aren't always safe or available for every student.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution">
+  <div class="section-label">The Solution</div>
+  <h2 class="section-title">ReFormed fixes all<br/>of this.</h2>
+  <p class="section-sub">A portable, foldable study pod that creates a focused bubble wherever you are.</p>
+  <div class="solution-grid reveal">
+    <div class="solution-card">
+      <div class="solution-num">01</div>
+      <h3>Portable by Design</h3>
+      <p>Folds flat in seconds. Carry it in a bag, set it up in minutes. Your study space travels with you.</p>
+    </div>
+    <div class="solution-card">
+      <div class="solution-num">02</div>
+      <h3>Built from Waste</h3>
+      <p>Made from cloth scraps and thermocol — giving discarded materials a second life while keeping costs ultra-low.</p>
+    </div>
+    <div class="solution-card">
+      <div class="solution-num">03</div>
+      <h3>Yours to Customize</h3>
+      <p>Choose your color, fabric, and light tone. ReFormed adapts to your personality and study style.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label">Features</div>
+  <h2 class="section-title">Everything a student needs.</h2>
+  <p class="section-sub">Thoughtfully engineered for focus, comfort, and sustainability.</p>
+  <div class="features-grid reveal">
+    <div class="feature-card">
+      <div class="feature-icon">🔇</div>
+      <h3>Noise Reduction</h3>
+      <p>Multi-layer thermocol and fabric construction absorbs ambient sound by up to 60%.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌡️</div>
+      <h3>Thermal Comfort</h3>
+      <p>Thermocol insulation keeps the interior cool in summer and warm in winter naturally.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📦</div>
+      <h3>Foldable & Portable</h3>
+      <p>Fold flat to 3cm thickness. Set up in under 2 minutes. Fits in most backpacks.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">♻️</div>
+      <h3>Eco-Friendly</h3>
+      <p>100% made from upcycled cloth scraps and thermocol waste. Zero new raw materials used.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎨</div>
+      <h3>Customizable</h3>
+      <p>Pick your outer fabric color, inner light tone, and texture — personalize your focus space.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💡</div>
+      <h3>Built-in Light</h3>
+      <p>Optional integrated reading light. Choose warm, cool, or daylight tone for eye comfort.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CUSTOMIZATION + 3D -->
+<section id="customize">
+  <div class="section-label">Customization</div>
+  <h2 class="section-title">Make it yours.</h2>
+  <p class="section-sub">Interact with the 3D model and customize your pod in real-time.</p>
+  <div class="customize-layout">
+    <div id="customize-canvas-wrap">
+      <canvas id="customize-canvas"></canvas>
+    </div>
+    <div class="customize-controls">
+      <div class="control-group">
+        <span class="control-label">🎨 Pod Color</span>
+        <div class="color-options">
+          <div class="color-btn active" style="background:#1a1a1a" data-color="#1a1a1a" title="Midnight Black"></div>
+          <div class="color-btn" style="background:#2d6a4f" data-color="#2d6a4f" title="Forest Green"></div>
+          <div class="color-btn" style="background:#f8f8f8; border:1px solid #ddd" data-color="#f0f0f0" title="Pearl White"></div>
+          <div class="color-btn" style="background:#5c4033" data-color="#5c4033" title="Walnut Brown"></div>
+          <div class="color-btn" style="background:#1a3a5c" data-color="#1a3a5c" title="Navy Blue"></div>
+        </div>
+      </div>
+      <div class="control-group">
+        <span class="control-label">💡 Light Color</span>
+        <div class="color-options">
+          <div class="color-btn active" style="background:#fff8e1" data-light="warm" title="Warm Yellow"></div>
+          <div class="color-btn" style="background:#ffffff; border:1px solid #ddd" data-light="white" title="Pure White"></div>
+          <div class="color-btn" style="background:#e3f2fd" data-light="cool" title="Cool Blue"></div>
+        </div>
+      </div>
+      <div class="control-group">
+        <span class="control-label">🧵 Fabric Style</span>
+        <div class="fabric-options">
+          <button class="fabric-btn active" data-fabric="cotton">Cotton</button>
+          <button class="fabric-btn" data-fabric="denim">Denim</button>
+          <button class="fabric-btn" data-fabric="silk">Silk</button>
+          <button class="fabric-btn" data-fabric="jute">Jute</button>
+        </div>
+      </div>
+      <button class="fold-toggle" id="fold-btn">🔄 Fold / Unfold Pod</button>
+      <p style="font-size:0.8rem;color:var(--gray);margin-top:0.8rem;">Drag to rotate · Scroll to zoom</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT'S MADE -->
+<section id="process">
+  <div class="section-label">Craftsmanship</div>
+  <h2 class="section-title">How it's made.</h2>
+  <p class="section-sub">Six simple steps transform waste into a premium study experience.</p>
+  <div class="process-grid reveal">
+    <div class="process-step">
+      <div class="process-num">1</div>
+      <h4>Cloth Scrap Collection</h4>
+    </div>
+    <div class="process-step">
+      <div class="process-num">2</div>
+      <h4>Thermocol Shaping</h4>
+    </div>
+    <div class="process-step">
+      <div class="process-num">3</div>
+      <h4>Sandwich Layering</h4>
+    </div>
+    <div class="process-step">
+      <div class="process-num">4</div>
+      <h4>Frame Reinforcement</h4>
+    </div>
+    <div class="process-step">
+      <div class="process-num">5</div>
+      <h4>Folding Hinges</h4>
+    </div>
+    <div class="process-step">
+      <div class="process-num">6</div>
+      <h4>Final Assembly</h4>
+    </div>
+  </div>
+</section>
+
+<!-- PORTABILITY -->
+<section id="portability">
+  <div class="section-label">Portability</div>
+  <h2 class="section-title" style="color:var(--white)">Study anywhere.<br/>Seriously.</h2>
+  <div class="portability-demo reveal">
+    <div class="port-card active" id="port-open">
+      <div class="port-visual">🏕️</div>
+      <h3>Fully Open Mode</h3>
+      <p>Full cube structure with 3 walls, ceiling panel, and ventilation gaps. Optimal noise reduction and comfort.</p>
+    </div>
+    <div class="port-card" id="port-folded">
+      <div class="port-visual">📋</div>
+      <h3>Folded Flat Mode</h3>
+      <p>Collapses to just 3cm flat. Slides under a bed, into a bag, or behind a door. Set up anywhere in 90 seconds.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COST COMPARISON -->
+<section id="cost">
+  <div class="section-label">Cost Comparison</div>
+  <h2 class="section-title">A fraction of the cost.</h2>
+  <p class="section-sub">ReFormed gives you everything you need at a price that actually makes sense.</p>
+  <div class="cost-table-wrap reveal">
+    <table class="cost-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Library / Study Café</th>
+          <th>Traditional Study Room</th>
+          <th>ReFormed Pod ✓</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Cost</td><td class="tag-bad">₹50–200/day</td><td class="tag-bad">₹15,000+ setup</td><td class="tag-good">₹800 one-time</td></tr>
+        <tr><td>Portability</td><td class="tag-bad">Not portable</td><td class="tag-bad">Fixed location</td><td class="tag-good">Folds flat</td></tr>
+        <tr><td>Noise Control</td><td>Moderate</td><td>Good</td><td class="tag-good">Up to 60% reduction</td></tr>
+        <tr><td>Eco-Friendly</td><td>Neutral</td><td class="tag-bad">No</td><td class="tag-good">100% recycled</td></tr>
+        <tr><td>Customizable</td><td class="tag-bad">No</td><td>Limited</td><td class="tag-good">Fully customizable</td></tr>
+        <tr><td>Available 24/7</td><td class="tag-bad">No</td><td>Yes</td><td class="tag-good">Yes, always</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- BEFORE / AFTER -->
+<section id="compare" style="padding-left:5vw;padding-right:5vw;">
+  <div class="section-label">Transformation</div>
+  <h2 class="section-title">Before vs After</h2>
+  <p class="section-sub">The ReFormed difference — in plain sight.</p>
+  <div class="split-layout reveal">
+    <div class="split-before">
+      <div class="split-label">😰 Before ReFormed</div>
+      <div class="split-items">
+        <div class="split-item"><span class="split-icon">❌</span> Family noise breaks concentration every few minutes</div>
+        <div class="split-item"><span class="split-icon">❌</span> No dedicated study corner anywhere in the house</div>
+        <div class="split-item"><span class="split-icon">❌</span> Wasted time at noisy cafes or inaccessible libraries</div>
+        <div class="split-item"><span class="split-icon">❌</span> Phone, TV, and sibling distractions constantly</div>
+        <div class="split-item"><span class="split-icon">❌</span> Low productivity, missed study goals, exam stress</div>
+      </div>
+    </div>
+    <div class="split-after">
+      <div class="split-label">✨ After ReFormed</div>
+      <div class="split-items">
+        <div class="split-item"><span class="split-icon">✅</span> Silent personal pod cuts out 60% of ambient noise</div>
+        <div class="split-item"><span class="split-icon">✅</span> Instant private study space anywhere at home</div>
+        <div class="split-item"><span class="split-icon">✅</span> No commute, no cost, no time wasted</div>
+        <div class="split-item"><span class="split-icon">✅</span> Custom lighting and fabric for deep focus mode</div>
+        <div class="split-item"><span class="split-icon">✅</span> Better scores, better habits, better wellbeing</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-label">Testimonials</div>
+  <h2 class="section-title">Students love it.</h2>
+  <div class="testi-grid reveal">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"I live in a 1BHK with my whole family. ReFormed literally changed how I study for JEE. I can finally get 4 hours of deep focus every evening."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">AR</div>
+        <div><div class="testi-name">Arjun Rawat</div><div class="testi-role">JEE Aspirant, Jaipur</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"I take this to my hostel room and my relatives' home during holidays. It folds perfectly. The green fabric one I got looks amazing too — so much better than I expected."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">PK</div>
+        <div><div class="testi-name">Priya Kulkarni</div><div class="testi-role">B.Tech Student, Pune</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★☆</div>
+      <p class="testi-text">"At ₹800 this is unbeatable value. My son's exam scores genuinely improved after we got it. Wish the light was a bit brighter, but everything else is perfect."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">SM</div>
+        <div><div class="testi-name">Sunita Mehta</div><div class="testi-role">Parent, Delhi</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUSTAINABILITY -->
+<section id="sustainability">
+  <div class="section-label">Sustainability</div>
+  <h2 class="section-title" style="color:var(--white)">Good for you.<br/>Good for Earth.</h2>
+  <p class="section-sub" style="color:rgba(255,255,255,0.5)">Every pod is a statement against waste — and for access.</p>
+  <div class="eco-grid reveal">
+    <div class="eco-card">
+      <div class="eco-num">2kg</div>
+      <p>Cloth scraps diverted from landfill per pod</p>
+    </div>
+    <div class="eco-card">
+      <div class="eco-num">0</div>
+      <p>New raw materials used in core construction</p>
+    </div>
+    <div class="eco-card">
+      <div class="eco-num">5yr</div>
+      <p>Estimated lifespan with basic care</p>
+    </div>
+    <div class="eco-card">
+      <div class="eco-num">100%</div>
+      <p>Recyclable at end of pod life</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">About</div>
+  <h2 class="section-title">Transforming waste into<br/>meaningful solutions.</h2>
+  <div class="about-grid reveal">
+    <div class="about-visual">🌿</div>
+    <div>
+      <p style="font-size:1.05rem;color:var(--gray);font-weight:300;margin-bottom:1.5rem;">
+        ReFormed was born from a simple observation: millions of students need private study spaces, and millions of kilograms of textile waste go to landfill every year. We connect these two problems into a single elegant solution.
+      </p>
+      <div class="about-values">
+        <div class="about-value">
+          <div class="about-value-icon">🎯</div>
+          <div><h4>Our Mission</h4><p>Accessible personal study spaces for every student, regardless of income or living situation.</p></div>
+        </div>
+        <div class="about-value">
+          <div class="about-value-icon">🔭</div>
+          <div><h4>Our Vision</h4><p>A world where sustainable materials power the future of learning and focus.</p></div>
+        </div>
+        <div class="about-value">
+          <div class="about-value-icon">💚</div>
+          <div><h4>Our Values</h4><p>Affordability, sustainability, and student wellbeing are non-negotiable.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FUTURE SCOPE -->
+<section id="future">
+  <div class="section-label">What's Next</div>
+  <h2 class="section-title">The future of ReFormed.</h2>
+  <p class="section-sub">We're just getting started. Here's what's coming next.</p>
+  <div class="future-grid reveal">
+    <div class="future-card">
+      <div class="future-badge">Phase 2</div>
+      <h3>Smart Noise Cancellation</h3>
+      <p>Active noise-cancelling panels powered by a tiny microcontroller — for true silence anywhere.</p>
+    </div>
+    <div class="future-card">
+      <div class="future-badge">Phase 2</div>
+      <h3>Air Circulation System</h3>
+      <p>Passive ventilation channels with optional USB-powered micro fan for extended sessions.</p>
+    </div>
+    <div class="future-card">
+      <div class="future-badge">Phase 3</div>
+      <h3>App-Controlled Lighting</h3>
+      <p>Bluetooth-enabled LED strips. Control brightness and color temperature from your phone.</p>
+    </div>
+    <div class="future-card">
+      <div class="future-badge">Phase 3</div>
+      <h3>Bioplastic Frame</h3>
+      <p>Replace thermocol with plant-based bioplastics for zero-carbon structural components.</p>
+    </div>
+    <div class="future-card">
+      <div class="future-badge">Phase 4</div>
+      <h3>Modular Expansion</h3>
+      <p>Snap-on side panels to expand your pod. Grow from solo to duo study space seamlessly.</p>
+    </div>
+    <div class="future-card">
+      <div class="future-badge">Phase 4</div>
+      <h3>Community Workshops</h3>
+      <p>DIY kits and local assembly workshops so students can build and customize their own pods.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">Get in Touch</div>
+  <h2 class="section-title" style="color:var(--white)">Let's talk focus.</h2>
+  <div class="contact-layout">
+    <div class="contact-info">
+      <h3>Interested in ReFormed?</h3>
+      <p>Whether you're a student, a parent, a school, or an impact investor — we'd love to hear from you. Fill in the form and we'll reply within 24 hours.</p>
+      <div class="contact-info-items">
+        <div class="contact-info-item"><span>📧</span> hello@reformed.in</div>
+        <div class="contact-info-item"><span>📱</span> +91 98765 43210</div>
+        <div class="contact-info-item"><span>📍</span> Faridabad, Haryana, India</div>
+        <div class="contact-info-item"><span>🕐</span> Mon–Sat, 9am–6pm IST</div>
+      </div>
+    </div>
+    <form class="contact-form" onsubmit="handleSubmit(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" placeholder="Arjun Sharma" required/>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="arjun@example.com" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" placeholder="Early access / Partnership / Feedback"/>
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea rows="5" placeholder="Tell us what you're thinking..."></textarea>
+      </div>
+      <button type="submit" class="btn-send">Send Message →</button>
+      <div id="form-success" style="display:none;color:#6ee7a0;font-size:0.9rem;margin-top:0.5rem;">✓ Message sent! We'll get back to you soon.</div>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Re<span>Formed</span></div>
+  <p>©️ 2025 ReFormed. Crafted with ♻️ in India.</p>
+  <p style="font-size:0.78rem">Made from waste. Built for focus.</p>
+</footer>
+
+<script>
+// ── NAV scroll ──────────────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ── Scroll reveal ───────────────────────────────────────────────────
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// ── Form handler ────────────────────────────────────────────────────
+function handleSubmit(e) {
+  e.preventDefault();
+  document.getElementById('form-success').style.display = 'block';
+  e.target.reset();
+}
+
+// ── THREE.JS SETUP ──────────────────────────────────────────────────
+const THREE_SETUP = (canvasId, width, height) => {
+  const canvas = document.getElementById(canvasId);
+  const wrap = canvas.parentElement;
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(W, H);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 100);
+  camera.position.set(3.5, 2.8, 3.5);
+  camera.lookAt(0, 0.2, 0);
+  // Lights
+  const ambient = new THREE.AmbientLight(0xffffff, 0.45);
+  scene.add(ambient);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+  dirLight.position.set(5, 8, 5);
+  dirLight.castShadow = true;
+  scene.add(dirLight);
+  const fillLight = new THREE.DirectionalLight(0xffffff, 0.3);
+  fillLight.position.set(-4, 2, -4);
+  scene.add(fillLight);
+  return { renderer, scene, camera, canvas, wrap };
+};
+
+// ── HERO 3D MODEL ───────────────────────────────────────────────────
+(function() {
+  const { renderer, scene, camera, canvas, wrap } = THREE_SETUP('hero-canvas');
+  // Study pod — open cube shape
+  const group = new THREE.Group();
+  const mat = (color, rough=0.4, metal=0.2) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+  // Floor
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(2, 0.08, 1.5), mat(0x2d2d2d));
+  floor.position.y = 0; group.add(floor);
+  // Back wall
+  const back = new THREE.Mesh(new THREE.BoxGeometry(2, 1.6, 0.08), mat(0x2d6a4f));
+  back.position.set(0, 0.84, -0.71); group.add(back);
+  // Left wall
+  const left = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.6, 1.5), mat(0x2d6a4f));
+  left.position.set(-0.96, 0.84, 0); group.add(left);
+  // Right wall
+  const right = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.6, 1.5), mat(0x2d6a4f));
+  right.position.set(0.96, 0.84, 0); group.add(right);
+  // Roof
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(2, 0.08, 1.5), mat(0x1a1a1a));
+  roof.position.y = 1.64; group.add(roof);
+  // Light strip inside
+  const lightGeo = new THREE.BoxGeometry(1.6, 0.04, 0.1);
+  const lightMat = new THREE.MeshStandardMaterial({ color: 0xfff8e1, emissive: 0xfff5c0, emissiveIntensity: 0.8 });
+  const lightStrip = new THREE.Mesh(lightGeo, lightMat);
+  lightStrip.position.set(0, 1.56, -0.5);
+  group.add(lightStrip);
+  // Desk inside
+  const desk = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 0.8), mat(0xa0522d, 0.6, 0.0));
+  desk.position.set(0, 0.5, 0.1); group.add(desk);
+  // Desk legs
+  [[-0.65,-0.3],[-0.65,0.45],[0.65,-0.3],[0.65,0.45]].forEach(([x,z]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.5,0.06), mat(0x6b3a2a));
+    leg.position.set(x, 0.25, z); group.add(leg);
+  });
+  scene.add(group);
+  // Orbit controls (manual)
+  let isDragging = false, prevX = 0, prevY = 0, rotY = 0.3, rotX = -0.15, zoom = 1;
+  const el = renderer.domElement;
+  el.addEventListener('mousedown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+  el.addEventListener('touchstart', e => { isDragging = true; prevX = e.touches[0].clientX; prevY = e.touches[0].clientY; });
+  window.addEventListener('mouseup', () => isDragging = false);
+  window.addEventListener('touchend', () => isDragging = false);
+  window.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    rotY += (e.clientX - prevX) * 0.008; rotX += (e.clientY - prevY) * 0.006;
+    rotX = Math.max(-0.6, Math.min(0.4, rotX));
+    prevX = e.clientX; prevY = e.clientY;
+  });
+  window.addEventListener('touchmove', e => {
+    if (!isDragging) return;
+    rotY += (e.touches[0].clientX - prevX) * 0.008;
+    prevX = e.touches[0].clientX;
+  });
+  el.addEventListener('wheel', e => { zoom = Math.max(0.5, Math.min(2.5, zoom + e.deltaY * 0.001)); });
+  // Animate
+  let t = 0;
+  (function animate() {
+    requestAnimationFrame(animate); t += 0.01;
+    group.rotation.y = rotY + Math.sin(t * 0.4) * 0.08;
+    group.rotation.x = rotX;
+    group.position.y = Math.sin(t * 0.7) * 0.05;
+    camera.position.setLength(7 * zoom);
+    camera.lookAt(0, 0.4, 0);
+    renderer.render(scene, camera);
+  })();
+  // Resize
+  window.addEventListener('resize', () => {
+    const W = wrap.clientWidth, H = wrap.clientHeight;
+    renderer.setSize(W, H); camera.aspect = W/H; camera.updateProjectionMatrix();
+  });
+})();
+
+// ── CUSTOMIZE 3D MODEL ──────────────────────────────────────────────
+(function() {
+  const { renderer, scene, camera, canvas, wrap } = THREE_SETUP('customize-canvas');
+  camera.position.set(4, 3, 4);
+
+  // Pod group
+  const podGroup = new THREE.Group();
+  scene.add(podGroup);
+
+  let currentColor = 0x1a1a1a;
+  let currentLightColor = 0xfff5c0;
+  let isFolded = false;
+  let foldProgress = 0;
+  let targetFold = 0;
+
+  // Materials (shared refs for live update)
+  const wallMat = new THREE.MeshStandardMaterial({ color: currentColor, roughness: 0.5, metalness: 0.1 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4 });
+  const lightMat = new THREE.MeshStandardMaterial({ color: 0xfff5c0, emissive: 0xfff5c0, emissiveIntensity: 1 });
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.7 });
+  const deskMat = new THREE.MeshStandardMaterial({ color: 0xa0522d, roughness: 0.6 });
+
+  // Build pod parts
+  const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(2, 0.08, 1.5), floorMat);
+  floorMesh.position.y = 0; podGroup.add(floorMesh);
+
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(2, 1.6, 0.08), wallMat.clone());
+  backWall.position.set(0, 0.84, -0.71); podGroup.add(backWall);
+
+  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.6, 1.5), wallMat.clone());
+  leftWall.position.set(-0.96, 0.84, 0); podGroup.add(leftWall);
+
+  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.6, 1.5), wallMat.clone());
+  rightWall.position.set(0.96, 0.84, 0); podGroup.add(rightWall);
+
+  const roofMesh = new THREE.Mesh(new THREE.BoxGeometry(2, 0.08, 1.5), roofMat);
+  roofMesh.position.y = 1.64; podGroup.add(roofMesh);
+
+  const lightStrip = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.04, 0.1), lightMat);
+  lightStrip.position.set(0, 1.56, -0.5); podGroup.add(lightStrip);
+
+  const deskMesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 0.8), deskMat);
+  deskMesh.position.set(0, 0.5, 0.1); podGroup.add(deskMesh);
+
+  // ALL wall meshes for color update
+  const wallMeshes = [backWall, leftWall, rightWall];
+
+  // Store original positions/scales
+  const origScaleY = 1;
+  // Fold animation
+  let rotY = 0.4, rotX = -0.1, zoom = 1;
+  let isDragging = false, prevX = 0, prevY = 0;
+  const el = renderer.domElement;
+  el.addEventListener('mousedown', e => { isDragging = true; prevX = e.clientX; });
+  window.addEventListener('mouseup', () => isDragging = false);
+  window.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    rotY += (e.clientX - prevX) * 0.008; prevX = e.clientX;
+  });
+  el.addEventListener('wheel', e => { zoom = Math.max(0.6, Math.min(2.2, zoom + e.deltaY * 0.001)); });
+  el.addEventListener('touchstart', e => { isDragging = true; prevX = e.touches[0].clientX; });
+  window.addEventListener('touchend', () => isDragging = false);
+  window.addEventListener('touchmove', e => {
+    if (!isDragging) return;
+    rotY += (e.touches[0].clientX - prevX) * 0.008; prevX = e.touches[0].clientX;
+  });
+
+  let t = 0;
+  (function animate() {
+    requestAnimationFrame(animate); t += 0.016;
+    // Fold anim
+    const speed = 0.04;
+    foldProgress += (targetFold - foldProgress) * speed;
+    // Fold = squish height
+    podGroup.scale.y = 1 - foldProgress * 0.88;
+    podGroup.rotation.y = rotY + Math.sin(t * 0.3) * 0.05;
+    podGroup.rotation.x = rotX;
+    camera.position.setLength(8 * zoom);
+    camera.lookAt(0, 0.5, 0);
+    renderer.render(scene, camera);
+  })();
+
+  // Color buttons
+  document.querySelectorAll('.color-btn[data-color]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.color-btn[data-color]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const hex = parseInt(btn.dataset.color.replace('#',''), 16);
+      wallMeshes.forEach(m => m.material.color.setHex(hex));
+      floorMat.color.setHex(hex * 0.6 | 0x050505);
+    });
+  });
+
+  // Light buttons
+  const lightColors = { warm: 0xfff5c0, white: 0xffffff, cool: 0xcce0ff };
+  document.querySelectorAll('.color-btn[data-light]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.color-btn[data-light]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const c = lightColors[btn.dataset.light];
+      lightMat.color.setHex(c); lightMat.emissive.setHex(c);
+    });
+  });
+
+  // Fabric buttons
+  const fabricRoughness = { cotton: 0.85, denim: 0.65, silk: 0.15, jute: 0.95 };
+  const fabricMetal = { cotton: 0.0, denim: 0.0, silk: 0.1, jute: 0.0 };
+  document.querySelectorAll('.fabric-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.fabric-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const r = fabricRoughness[btn.dataset.fabric];
+      const m = fabricMetal[btn.dataset.fabric];
+      wallMeshes.forEach(mesh => { mesh.material.roughness = r; mesh.material.metalness = m; });
+    });
+  });
+
+  // Fold toggle
+  document.getElementById('fold-btn').addEventListener('click', () => {
+    isFolded = !isFolded;
+    targetFold = isFolded ? 1 : 0;
+    document.getElementById('fold-btn').textContent = isFolded ? '📦 Unfolded — Click to Open' : '🔄 Fold / Unfold Pod';
+  });
+
+  window.addEventListener('resize', () => {
+    const W = wrap.clientWidth, H = wrap.clientHeight;
+    renderer.setSize(W, H); camera.aspect = W/H; camera.updateProjectionMatrix();
+  });
+})();
+
+// ── PORTABILITY TOGGLE ──────────────────────────────────────────────
+document.getElementById('port-open').addEventListener('click', () => {
+  document.getElementById('port-open').classList.add('active');
+  document.getElementById('port-folded').classList.remove('active');
+});
+document.getElementById('port-folded').addEventListener('click', () => {
+  document.getElementById('port-folded').classList.add('active');
+  document.getElementById('port-open').classList.remove('active');
+});
+</script>
+</body>
+</html>
